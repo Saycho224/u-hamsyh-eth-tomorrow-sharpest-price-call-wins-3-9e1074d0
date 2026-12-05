@@ -28,6 +28,20 @@ def main() -> int:
         print("entry.txt is empty or whitespace-only", file=sys.stderr)
         return 1
 
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        print("gate fail: entry.txt is not valid UTF-8", file=sys.stderr)
+        return 1
+
+    if not 1 <= len(text) <= 600:
+        print(
+            f"gate fail: entry.txt is {len(text)} characters, "
+            "must be 1-600 characters",
+            file=sys.stderr,
+        )
+        return 1
+
     os.makedirs(out_dir, exist_ok=True)
     with open(dst_path, "wb") as f:
         f.write(data)
@@ -42,8 +56,13 @@ def main() -> int:
     print(f"bytes: {len(data)}")
 
     if src_hash != dst_hash:
-        print("MISMATCH: output is not byte-identical to entry.txt",
-              file=sys.stderr)
+        print(
+            f"MISMATCH: output is not byte-identical to entry.txt\n"
+            f"  expected sha256: {src_hash}\n"
+            f"  actual sha256:   {dst_hash}\n"
+            f"  output path:     {dst_path}",
+            file=sys.stderr,
+        )
         return 1
 
     print("OK: /output/entry.txt is byte-identical to entry.txt")
